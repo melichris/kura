@@ -154,3 +154,42 @@ Tickets to be written after Phase 3 is complete.
 **Next session starts at:** KURA-002
 
 <!-- APPEND NEW SESSIONS BELOW THIS LINE -->
+
+### Session 004 — 2026-11-25
+
+**Type:** Build — KURA-002
+**Completed:**
+
+- Added the ten KURA-002 migrations in the exact required timestamp order.
+- Added `lib/types/database.types.ts` and updated the four type stubs to re-export database-backed types.
+- Verified migration filenames and order.
+- `npx tsc --noEmit` passes.
+- `npm run lint` passes.
+
+**Manual follow-up required:**
+
+- `supabase db push` was not run, per project instruction; Meli must apply the migrations manually against `kura-dev`.
+- Supabase CLI was not installed because adding a dependency requires explicit approval.
+- Live Supabase dashboard verification and CLI-generated type regeneration remain pending until the migrations are applied.
+
+**Next session starts at:** Complete KURA-002 verification after Meli applies migrations to `kura-dev`.
+
+### Session 005 — 2026-12-01
+
+**Type:** Build — KURA-002
+**Completed:**
+
+- Restored the ten timestamped KURA-002 migration files in `supabase/migrations/`.
+- Included the documented schema, auth trigger, active-token foreign key, and RLS policies.
+- Confirmed the migration filenames and order locally.
+- Confirmed no `any` types in `lib/types/`.
+- `npx tsc --noEmit` passes.
+- `npm run lint` passes.
+
+**Manual follow-up required:**
+
+- `supabase db push` was not run, per project instruction; Meli must apply the migrations manually against `kura-dev`.
+- Supabase dashboard verification remains pending: tables, RLS, seeded plans, triggers, and policies.
+- The existing generated type file remains locally verified but cannot be regenerated from the live schema until Meli applies the migrations.
+
+**Next session starts at:** Complete KURA-002 verification after Meli applies migrations to `kura-dev`.
