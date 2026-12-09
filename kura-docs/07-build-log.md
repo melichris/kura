@@ -10,8 +10,8 @@
 
 **Phase:** 0 — Foundation
 **Phase:** 1 — Public Portfolio
-**Last completed ticket:** KURA-003 — Vercel project + env vars + CI pipeline ✅
-**Next ticket:** KURA-004 — Public portfolio layout + design token CSS injection
+**Last completed ticket:** KURA-004 — Public portfolio layout + design token CSS injection ✅
+**Next ticket:** KURA-005 — NavBar component
 **Blockers:** None
 
 ---
@@ -60,7 +60,7 @@
 
 | ID | Title | Status | Estimate |
 |---|---|---|---|
-| KURA-004 | Public portfolio layout + design token CSS injection | ⏳ Queued | 2h 30m |
+| KURA-004 | Public portfolio layout + design token CSS injection | ✅ Done | 2h 30m |
 | KURA-005 | NavBar component | ⏳ Queued | 1h 30m |
 | KURA-006 | HeroSection component | ⏳ Queued | 3h 30m |
 | KURA-007 | AboutSection component | ⏳ Queued | 2h |
@@ -191,22 +191,16 @@ Tickets to be written after Phase 3 is complete.
 **Phase 0 → Phase 1 transition complete.**
 **Next session starts at:** KURA-004
 
-<!-- APPEND NEW SESSIONS BELOW THIS LINE -->
-
-### Session 006 — 2026-12-09
+### Session 006 — 2026-12-08
 
 **Type:** Build
 **Completed:**
-- KURA-004: Added the public portfolio route-group layout and placeholder page
-- Added server-side portfolio lookup with active design token CSS retrieval
-- Added complete default token CSS fallback from the design token specification
-- Added published-portfolio guard with `notFound()` handling
-- Added Google Fonts loading for Syne and Inter
-- `npx tsc --noEmit`, `npm run lint`, and `npm run build` pass
-
-**Notes:**
-- Used relative imports because the existing `tsconfig.json` does not define the `@/*` path alias shown in the ticket examples.
-- Lint/build report the existing Next.js warning for custom fonts in the App Router layout; there are no lint errors.
-- Dev portfolio seed was confirmed present in kura-dev via the Supabase SQL Editor; full seed migration remains scheduled for KURA-012.
+- Seed data (1 user + 1 portfolio, slug `melichris`) inserted manually in kura-dev
+- KURA-004: public layout, placeholder page, getPortfolioBySlug, DEFAULT_TOKEN_CSS
+- Fonts switched from manual `<link>` to `next/font/google` (Syne, Inter) as CSS variables
+- PR #5 merged (again to main by mistake — develop/main confirmed in sync)
+- `09-project-management.md` updated: mandatory pre-PR base-branch check added
 
 **Next session starts at:** KURA-005
+
+<!-- APPEND NEW SESSIONS BELOW THIS LINE -->

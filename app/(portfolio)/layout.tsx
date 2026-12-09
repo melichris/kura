@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { getPortfolioBySlug } from "../../lib/portfolio/getData";
 import { DEFAULT_TOKEN_CSS } from "../../lib/tokens/defaults";
+import { NavBar } from "../../components/portfolio/NavBar";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,7 @@ export default async function PortfolioLayout({
         <style id="kura-tokens" dangerouslySetInnerHTML={{ __html: css }} />
       </head>
       <body style={{ margin: 0, padding: 0, background: "var(--color-bg)" }}>
+        <NavBar slug={portfolio.slug} />
         {children}
       </body>
     </html>
