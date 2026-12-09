@@ -9,8 +9,9 @@
 ## Current State
 
 **Phase:** 0 — Foundation
-**Last completed ticket:** KURA-001 — Scaffold Next.js monorepo + tooling
-**Next ticket:** KURA-002 — Supabase project setup + initial migration
+**Phase:** 1 — Public Portfolio
+**Last completed ticket:** KURA-003 — Vercel project + env vars + CI pipeline ✅
+**Next ticket:** KURA-004 — Public portfolio layout + design token CSS injection
 **Blockers:** None
 
 ---
@@ -19,8 +20,8 @@
 
 | Phase | Name | Status |
 |---|---|---|
-| 0 | Foundation | 🔵 In progress |
-| 1 | Public portfolio | ⏳ Not started |
+| 0 | Foundation | ✅ Complete |
+| 1 | Public portfolio | 🔵 In progress |
 | 2 | Admin CMS | ⏳ Not started |
 | 3 | Design token engine | ⏳ Not started |
 | 4 | SaaS layer | ⏳ Not started |
@@ -51,9 +52,9 @@
 
 | ID | Title | Status | Estimate |
 |---|---|---|---|
-| KURA-001 | Scaffold Next.js monorepo + tooling | ✅ Complete | 2h 30m |
-| KURA-002 | Supabase project setup + initial migration | ⏳ Queued | 2h 30m |
-| KURA-003 | Vercel project + env vars + CI pipeline | ⏳ Queued | 1h 30m |
+| KURA-001 | Scaffold Next.js monorepo + tooling | ✅ Done | 2h 30m |
+| KURA-002 | Supabase project setup + initial migration | ✅ Done | 2h 30m |
+| KURA-003 | Vercel project + env vars + CI pipeline | ✅ Done | 1h 30m |
 
 ### Phase 1 — Public Portfolio
 
@@ -122,15 +123,90 @@ Tickets to be written after Phase 3 is complete.
 
 ---
 
-<!-- APPEND NEW SESSIONS BELOW THIS LINE -->
+### Session 002 — 2026-11-20
 
-### Session 002 — 2026-11-23
-
-**Type:** Implementation — KURA-001
+**Type:** Process setup
 **Completed:**
-- Scaffolded Next.js 15 App Router project with strict TypeScript.
-- Added Tailwind CSS v4, ESLint, Supabase SSR clients, typed placeholders, health route, root middleware stub, security headers, environment template, and CI workflow.
-- Verified `npm run dev`, `/api/health`, `npx tsc --noEmit`, `npm run lint`, and `npm run build`.
+- Documented AI agent workflow and senior dev proposal (`10-agent-workflow.md`)
+- Decision: branch protection is two-stage. PR-required and no-bypass now; required status checks (typecheck, lint, build) are added after KURA-001 merges, because GitHub only lists checks that have run at least once.
 
 **Open decisions:** None
+**Next session starts at:** GitHub setup (repo, `develop` branch, labels, Stage 1 protection), then KURA-001
+
+### Session 003 — 2026-11-23
+
+**Type:** Build
+**Completed:**
+- KURA-001 merged (noted: merged to main directly — corrected, develop synced)
+- Stage 2 branch protection enabled on main and develop
+- Commit message convention clarified: `Refs: #kura-XXX` (with space)
+- PR template committed to `.github/PULL_REQUEST_TEMPLATE.md`
+- Ticket file convention established: `kura-docs/tickets/KURA-XXX.md`
+- KURA-002 ticket written and filed
+
+**Corrections carried forward:**
+- All PRs must target `develop`, never `main` directly
+- PR template must be fully filled (all sections) before requesting review
+
 **Next session starts at:** KURA-002
+
+### Session 004 — 2026-12-01
+
+**Type:** Build
+**Completed:**
+- Supabase CLI installed on Ubuntu via binary download
+- kura-dev Supabase project created and linked
+- All 10 migration files written and applied via `supabase db push --remote`
+- All 8 tables confirmed in dashboard with RLS active
+- TypeScript types generated: `lib/types/database.types.ts`
+- Type stub files updated to re-export from database.types.ts
+- `npx tsc --noEmit`, `npm run lint`, `npm run build` all pass
+- PR #3 merged to develop ✅
+
+**Corrections carried forward:**
+- All PRs must target `develop` — change base branch before merging
+- `npm run build` must be checked in DoD before every PR
+- `Refs: #kura-XXX` must have a space after colon on every commit
+
+**Next session starts at:** KURA-003
+
+### Session 005 — 2026-12-07
+
+**Type:** Build + Phase Gate
+**Completed:**
+- KURA-003: Vercel project created and linked to melichris/kura
+- kura-prod migrations applied (all 10)
+- Production env vars set (kura-prod credentials)
+- Preview env vars set (kura-dev credentials)
+- Both production and preview deployments verified
+- Health checks passing: prod + preview ✅
+- supabase/.temp/ and tarball removed from repo
+- .gitignore updated to exclude supabase temp files
+- Phase 0 gate passed — develop and main in sync ✅
+
+**Corrections carried forward:**
+- Every ticket must use a feature branch — no direct pushes to develop
+- supabase/.temp/ must always be in .gitignore from project start
+
+**Phase 0 → Phase 1 transition complete.**
+**Next session starts at:** KURA-004
+
+<!-- APPEND NEW SESSIONS BELOW THIS LINE -->
+
+### Session 006 — 2026-12-09
+
+**Type:** Build
+**Completed:**
+- KURA-004: Added the public portfolio route-group layout and placeholder page
+- Added server-side portfolio lookup with active design token CSS retrieval
+- Added complete default token CSS fallback from the design token specification
+- Added published-portfolio guard with `notFound()` handling
+- Added Google Fonts loading for Syne and Inter
+- `npx tsc --noEmit`, `npm run lint`, and `npm run build` pass
+
+**Notes:**
+- Used relative imports because the existing `tsconfig.json` does not define the `@/*` path alias shown in the ticket examples.
+- Lint/build report the existing Next.js warning for custom fonts in the App Router layout; there are no lint errors.
+- Dev portfolio seed was confirmed present in kura-dev via the Supabase SQL Editor; full seed migration remains scheduled for KURA-012.
+
+**Next session starts at:** KURA-005
