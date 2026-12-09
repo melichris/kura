@@ -192,3 +192,21 @@ Tickets to be written after Phase 3 is complete.
 **Next session starts at:** KURA-004
 
 <!-- APPEND NEW SESSIONS BELOW THIS LINE -->
+
+### Session 006 — 2026-12-09
+
+**Type:** Build
+**Completed:**
+- KURA-004: Added the public portfolio route-group layout and placeholder page
+- Added server-side portfolio lookup with active design token CSS retrieval
+- Added complete default token CSS fallback from the design token specification
+- Added published-portfolio guard with `notFound()` handling
+- Added Google Fonts loading for Syne and Inter
+- `npx tsc --noEmit`, `npm run lint`, and `npm run build` pass
+
+**Notes:**
+- Used relative imports because the existing `tsconfig.json` does not define the `@/*` path alias shown in the ticket examples.
+- Lint/build report the existing Next.js warning for custom fonts in the App Router layout; there are no lint errors.
+- Dev portfolio seed was confirmed present in kura-dev via the Supabase SQL Editor; full seed migration remains scheduled for KURA-012.
+
+**Next session starts at:** KURA-005
