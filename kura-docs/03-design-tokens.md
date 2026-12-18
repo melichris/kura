@@ -49,6 +49,7 @@ The full W3C spec is complex — Kura's format is a strict subset
 that covers everything a portfolio needs.
 
 ### Format rules
+
 - Must be valid JSON
 - Top-level keys are **token groups**: `colors`, `typography`, `spacing`,
   `gradients`, `borders`, `shadows`
@@ -229,6 +230,72 @@ that covers everything a portfolio needs.
 
 ---
 
+## 1a. Dual-Mode Tokens (Dark + Light)
+
+A token file may declare a `light` override block alongside the default
+(dark) values. Any group/key not overridden in `light` falls back to
+its dark-mode value — authors only need to override what changes.
+
+```json
+{
+  "$name": "Dark Lime Theme",
+  "colors": {
+    "bg": { "value": "#0b0e12" },
+    "text-primary": { "value": "#ffffff" },
+    "card-bg": { "value": "#161b1f" }
+  },
+  "light": {
+    "colors": {
+      "bg": { "value": "#ffffff" },
+      "text-primary": { "value": "#111111" },
+      "card-bg": { "value": "#f5f5f5" }
+    }
+  }
+}
+```
+
+**Generator output** — two `:root` blocks, light scoped under both
+`prefers-color-scheme: light` (OS default) and a `[data-theme="light"]`
+override (manual toggle), dark is the unscoped default:
+
+```css
+:root {
+  --color-bg: #0b0e12;
+  --color-text-primary: #ffffff;
+  --color-card-bg: #161b1f;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --color-bg: #ffffff;
+    --color-text-primary: #111111;
+    --color-card-bg: #f5f5f5;
+  }
+}
+
+[data-theme="light"] {
+  --color-bg: #ffffff;
+  --color-text-primary: #111111;
+  --color-card-bg: #f5f5f5;
+}
+
+[data-theme="dark"] {
+  --color-bg: #0b0e12;
+  --color-text-primary: #ffffff;
+  --color-card-bg: #161b1f;
+}
+```
+
+`data-theme` is set on `<html>` by a small inline script (runs before
+paint, no flash) that reads `localStorage.getItem('kura-theme')`, falls
+back to nothing (OS preference applies via the media query), and is
+updated whenever the visitor toggles.
+
+A token file with no `light` block behaves exactly as before — fully
+backward compatible, no breaking change to existing tokens.
+
+---
+
 ## 2. CSS Custom Property Mapping
 
 The generator maps each token to a CSS custom property using this convention:
@@ -248,6 +315,7 @@ shadows.card-hover     →  --shadow-card-hover
 **Naming convention:** `--{group-singular}-{token-key}`
 
 Groups map to prefixes:
+
 ```
 colors     → --color-
 gradients  → --gradient-
@@ -284,8 +352,8 @@ shadows    → --shadow-
   --gradient-card-gold: linear-gradient(135deg, #3a2a0a, #28180a);
 
   /* Typography */
-  --font-heading: 'Syne', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-heading: "Syne", sans-serif;
+  --font-body: "Inter", sans-serif;
   --font-size-hero: clamp(3rem, 8vw, 7rem);
   --font-size-section-heading: clamp(2rem, 4vw, 3.5rem);
   --font-size-contact-heading: clamp(2.5rem, 6vw, 6rem);
@@ -334,7 +402,8 @@ Never hardcode a color, font, or size in a component — always reference a toke
 
 .project-card {
   background: var(--color-card-bg);
-  border: var(--border-card-border-width) var(--border-card-border-style) var(--color-card-border);
+  border: var(--border-card-border-width) var(--border-card-border-style)
+    var(--color-card-border);
   border-radius: var(--spacing-card-radius);
 }
 
@@ -346,7 +415,7 @@ Never hardcode a color, font, or size in a component — always reference a toke
 /* ❌ Never do this */
 .section {
   background: #0b0e12;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
 }
 ```
 
@@ -357,41 +426,53 @@ Never hardcode a color, font, or size in a component — always reference a toke
 ```typescript
 // lib/tokens/validator.ts
 
-import { z } from 'zod'
+import { z } from "zod";
 
 const TokenValue = z.object({
-  value: z.string().min(1, 'Token value cannot be empty'),
+  value: z.string().min(1, "Token value cannot be empty"),
   description: z.string().optional(),
-})
+});
 
-const ColorGroup = z.record(z.string(), TokenValue)
-const GradientGroup = z.record(z.string(), TokenValue)
-const TypographyGroup = z.record(z.string(), TokenValue)
-const SpacingGroup = z.record(z.string(), TokenValue)
-const BorderGroup = z.record(z.string(), TokenValue)
-const ShadowGroup = z.record(z.string(), TokenValue)
+const ColorGroup = z.record(z.string(), TokenValue);
+const GradientGroup = z.record(z.string(), TokenValue);
+const TypographyGroup = z.record(z.string(), TokenValue);
+const SpacingGroup = z.record(z.string(), TokenValue);
+const BorderGroup = z.record(z.string(), TokenValue);
+const ShadowGroup = z.record(z.string(), TokenValue);
 
-export const TokenFileSchema = z.object({
-  $name: z.string().min(1).max(80),
-  $description: z.string().max(300).optional(),
-  $version: z.string().regex(/^\d+\.\d+\.\d+$/, 'Version must be semver: 1.0.0').optional(),
+export const TokenFileSchema = z
+  .object({
+    $name: z.string().min(1).max(80),
+    $description: z.string().max(300).optional(),
+    $version: z
+      .string()
+      .regex(/^\d+\.\d+\.\d+$/, "Version must be semver: 1.0.0")
+      .optional(),
 
-  colors: ColorGroup.optional(),
-  gradients: GradientGroup.optional(),
-  typography: TypographyGroup.optional(),
-  spacing: SpacingGroup.optional(),
-  borders: BorderGroup.optional(),
-  shadows: ShadowGroup.optional(),
-}).refine(
-  (data) => {
-    // At least one token group must be present
-    const groups = ['colors', 'gradients', 'typography', 'spacing', 'borders', 'shadows']
-    return groups.some((g) => data[g as keyof typeof data] !== undefined)
-  },
-  { message: 'Token file must contain at least one token group' }
-)
+    colors: ColorGroup.optional(),
+    gradients: GradientGroup.optional(),
+    typography: TypographyGroup.optional(),
+    spacing: SpacingGroup.optional(),
+    borders: BorderGroup.optional(),
+    shadows: ShadowGroup.optional(),
+  })
+  .refine(
+    (data) => {
+      // At least one token group must be present
+      const groups = [
+        "colors",
+        "gradients",
+        "typography",
+        "spacing",
+        "borders",
+        "shadows",
+      ];
+      return groups.some((g) => data[g as keyof typeof data] !== undefined);
+    },
+    { message: "Token file must contain at least one token group" },
+  );
 
-export type TokenFile = z.infer<typeof TokenFileSchema>
+export type TokenFile = z.infer<typeof TokenFileSchema>;
 ```
 
 **Validation error response shape:**
@@ -419,37 +500,37 @@ export type TokenFile = z.infer<typeof TokenFileSchema>
 ```typescript
 // lib/tokens/parser.ts
 
-import type { TokenFile } from './validator'
+import type { TokenFile } from "./validator";
 
-export type TokenMap = Map<string, string>
+export type TokenMap = Map<string, string>;
 // Key: CSS property name (e.g. "--color-bg")
 // Value: CSS value (e.g. "#0b0e12")
 
 const GROUP_PREFIX: Record<string, string> = {
-  colors: '--color',
-  gradients: '--gradient',
-  typography: '--font',
-  spacing: '--spacing',
-  borders: '--border',
-  shadows: '--shadow',
-}
+  colors: "--color",
+  gradients: "--gradient",
+  typography: "--font",
+  spacing: "--spacing",
+  borders: "--border",
+  shadows: "--shadow",
+};
 
 export function parseTokenFile(file: TokenFile): TokenMap {
-  const map: TokenMap = new Map()
+  const map: TokenMap = new Map();
 
   for (const [group, prefix] of Object.entries(GROUP_PREFIX)) {
-    const tokens = file[group as keyof TokenFile]
-    if (!tokens || typeof tokens !== 'object') continue
+    const tokens = file[group as keyof TokenFile];
+    if (!tokens || typeof tokens !== "object") continue;
 
     for (const [key, token] of Object.entries(tokens)) {
-      if (typeof token === 'object' && 'value' in token) {
-        const cssVar = `${prefix}-${key}`
-        map.set(cssVar, token.value)
+      if (typeof token === "object" && "value" in token) {
+        const cssVar = `${prefix}-${key}`;
+        map.set(cssVar, token.value);
       }
     }
   }
 
-  return map
+  return map;
 }
 ```
 
@@ -460,7 +541,7 @@ export function parseTokenFile(file: TokenFile): TokenMap {
 ```typescript
 // lib/tokens/generator.ts
 
-import type { TokenMap } from './parser'
+import type { TokenMap } from "./parser";
 
 const DEFAULT_CSS = `
 :root {
@@ -471,19 +552,19 @@ const DEFAULT_CSS = `
   --font-heading: 'Syne', sans-serif;
   --font-body: 'Inter', sans-serif;
 }
-`.trim()
+`.trim();
 
 export function generateRootCSS(tokenMap: TokenMap): string {
-  if (tokenMap.size === 0) return DEFAULT_CSS
+  if (tokenMap.size === 0) return DEFAULT_CSS;
 
   const declarations = Array.from(tokenMap.entries())
     .map(([prop, value]) => `  ${prop}: ${value};`)
-    .join('\n')
+    .join("\n");
 
-  return `:root {\n${declarations}\n}`
+  return `:root {\n${declarations}\n}`;
 }
 
-export { DEFAULT_CSS }
+export { DEFAULT_CSS };
 ```
 
 ---
@@ -493,59 +574,64 @@ export { DEFAULT_CSS }
 ```typescript
 // app/api/tokens/route.ts
 
-import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient } from '@/lib/supabase/server'
-import { TokenFileSchema } from '@/lib/tokens/validator'
-import { parseTokenFile } from '@/lib/tokens/parser'
-import { generateRootCSS } from '@/lib/tokens/generator'
+import { NextRequest, NextResponse } from "next/server";
+import { createServerClient } from "@/lib/supabase/server";
+import { TokenFileSchema } from "@/lib/tokens/validator";
+import { parseTokenFile } from "@/lib/tokens/parser";
+import { generateRootCSS } from "@/lib/tokens/generator";
 
 export async function POST(req: NextRequest) {
-  const supabase = createServerClient()
+  const supabase = createServerClient();
 
   // 1. Auth check
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
   if (authError || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   // 2. Parse request body
-  const body = await req.json()
+  const body = await req.json();
 
   // 3. Validate
-  const parsed = TokenFileSchema.safeParse(body.tokenFile)
+  const parsed = TokenFileSchema.safeParse(body.tokenFile);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Invalid token file', issues: parsed.error.issues },
-      { status: 400 }
-    )
+      { error: "Invalid token file", issues: parsed.error.issues },
+      { status: 400 },
+    );
   }
 
-  const tokenFile = parsed.data
+  const tokenFile = parsed.data;
 
   // 4. Parse to TokenMap → generate CSS
-  const tokenMap = parseTokenFile(tokenFile)
-  const generatedCSS = generateRootCSS(tokenMap)
+  const tokenMap = parseTokenFile(tokenFile);
+  const generatedCSS = generateRootCSS(tokenMap);
 
   // 5. Get user's portfolio
   const { data: portfolio } = await supabase
-    .from('portfolios')
-    .select('id')
-    .eq('user_id', user.id)
-    .single()
+    .from("portfolios")
+    .select("id")
+    .eq("user_id", user.id)
+    .single();
 
   if (!portfolio) {
-    return NextResponse.json({ error: 'Portfolio not found' }, { status: 404 })
+    return NextResponse.json({ error: "Portfolio not found" }, { status: 404 });
   }
 
   // 6. Upload raw JSON to Supabase Storage
-  const fileName = `${user.id}/${Date.now()}-${tokenFile.$name.replace(/\s+/g, '-')}.json`
+  const fileName = `${user.id}/${Date.now()}-${tokenFile.$name.replace(/\s+/g, "-")}.json`;
   await supabase.storage
-    .from('tokens')
-    .upload(fileName, JSON.stringify(tokenFile), { contentType: 'application/json' })
+    .from("tokens")
+    .upload(fileName, JSON.stringify(tokenFile), {
+      contentType: "application/json",
+    });
 
   // 7. Insert record (not active yet)
   const { data: token, error: insertError } = await supabase
-    .from('design_tokens')
+    .from("design_tokens")
     .insert({
       portfolio_id: portfolio.id,
       user_id: user.id,
@@ -556,18 +642,24 @@ export async function POST(req: NextRequest) {
       is_active: false,
     })
     .select()
-    .single()
+    .single();
 
   if (insertError) {
-    return NextResponse.json({ error: 'Failed to save token' }, { status: 500 })
+    return NextResponse.json(
+      { error: "Failed to save token" },
+      { status: 500 },
+    );
   }
 
   // 8. Return token id + preview CSS
-  return NextResponse.json({
-    id: token.id,
-    name: token.name,
-    preview_css: generatedCSS,
-  }, { status: 201 })
+  return NextResponse.json(
+    {
+      id: token.id,
+      name: token.name,
+      preview_css: generatedCSS,
+    },
+    { status: 201 },
+  );
 }
 ```
 
@@ -580,42 +672,47 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } },
 ) {
-  const supabase = createServerClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const supabase = createServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user)
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { data: portfolio } = await supabase
-    .from('portfolios')
-    .select('id')
-    .eq('user_id', user.id)
-    .single()
+    .from("portfolios")
+    .select("id")
+    .eq("user_id", user.id)
+    .single();
 
-  if (!portfolio) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  if (!portfolio)
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   // Deactivate all tokens for this portfolio
   await supabase
-    .from('design_tokens')
+    .from("design_tokens")
     .update({ is_active: false })
-    .eq('portfolio_id', portfolio.id)
+    .eq("portfolio_id", portfolio.id);
 
   // Activate the requested token
   const { error } = await supabase
-    .from('design_tokens')
+    .from("design_tokens")
     .update({ is_active: true })
-    .eq('id', params.id)
-    .eq('portfolio_id', portfolio.id) // RLS + extra safety check
+    .eq("id", params.id)
+    .eq("portfolio_id", portfolio.id); // RLS + extra safety check
 
-  if (error) return NextResponse.json({ error: 'Activation failed' }, { status: 500 })
+  if (error)
+    return NextResponse.json({ error: "Activation failed" }, { status: 500 });
 
   // Update portfolio.active_token_id for fast JOIN in public layout
   await supabase
-    .from('portfolios')
+    .from("portfolios")
     .update({ active_token_id: params.id })
-    .eq('id', portfolio.id)
+    .eq("id", portfolio.id);
 
-  return NextResponse.json({ success: true })
+  return NextResponse.json({ success: true });
 }
 ```
 

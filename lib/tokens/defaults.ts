@@ -52,4 +52,30 @@ export const DEFAULT_TOKEN_CSS = `:root {
 
   /* Shadows */
   --shadow-card-hover: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --color-bg: #f0ece3;
+    --color-text-primary: #1a1a1a;
+    --color-text-muted: #666666;
+    --color-card-bg: #ffffff;
+    --color-card-border: #e0ddd4;
+  }
+}
+
+[data-theme="light"] {
+  --color-bg: #f0ece3;
+  --color-text-primary: #1a1a1a;
+  --color-text-muted: #666666;
+  --color-card-bg: #ffffff;
+  --color-card-border: #e0ddd4;
+}
+
+[data-theme="dark"] {
+  --color-bg: #0b0e12;
+  --color-text-primary: #ffffff;
+  --color-text-muted: #888888;
+  --color-card-bg: #161b1f;
+  --color-card-border: #2a2f35;
 }`;
