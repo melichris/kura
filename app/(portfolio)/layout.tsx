@@ -22,6 +22,17 @@ const inter = Inter({
   display: "swap",
 });
 
+const themeBootScript = `
+(function() {
+  try {
+    var stored = localStorage.getItem('kura-theme');
+    if (stored === 'light' || stored === 'dark') {
+      document.documentElement.dataset.theme = stored;
+    }
+  } catch (e) {}
+})();
+`;
+
 export default async function PortfolioLayout({
   children,
 }: Readonly<{
@@ -37,10 +48,11 @@ export default async function PortfolioLayout({
   const css = tokenCSS ?? DEFAULT_TOKEN_CSS;
 
   return (
-    <html className={`${syne.variable} ${inter.variable}`} lang="en">
+    <html className={`${syne.variable} ${inter.variable}`} lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <style id="kura-tokens" dangerouslySetInnerHTML={{ __html: css }} />
       </head>
       <body style={{ margin: 0, padding: 0, background: "var(--color-bg)" }}>

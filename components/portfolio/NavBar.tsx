@@ -3,6 +3,8 @@
 import type { CSSProperties, MouseEvent } from "react";
 import { useEffect, useState } from "react";
 
+import { ThemeToggle } from "./ThemeToggle";
+
 const NAV_LINKS = [
   { label: "About", href: "#about" },
   { label: "Selected work", href: "#work" },
@@ -108,6 +110,12 @@ const ctaStyle: NavBarStyle = {
   cursor: "pointer",
 };
 
+const actionsStyle: NavBarStyle = {
+  display: "flex",
+  alignItems: "center",
+  gap: "16px",
+};
+
 export function NavBar({ slug }: { slug: string }) {
   const [activeSection, setActiveSection] = useState<string>("");
 
@@ -178,17 +186,20 @@ export function NavBar({ slug }: { slug: string }) {
           ))}
         </div>
 
-        <a href="#contact" onClick={(event) => handleClick(event, "#contact")} style={ctaStyle}>
-          Let&apos;s talk
-        </a>
+        <div className="kura-navbar-actions" style={actionsStyle}>
+          <ThemeToggle />
+          <a href="#contact" onClick={(event) => handleClick(event, "#contact")} style={ctaStyle}>
+            Let&apos;s talk
+          </a>
+        </div>
       </div>
       <style>{`
         .kura-navbar-links a:hover,
-        nav[aria-label="Primary navigation"] > div > a:hover {
+        .kura-navbar-actions a:hover {
           color: var(--color-accent) !important;
         }
 
-        nav[aria-label="Primary navigation"] > div > a:hover {
+        .kura-navbar-actions a:hover {
           background: var(--navbar-hover-background);
         }
 
