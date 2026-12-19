@@ -247,3 +247,20 @@ Tickets to be written after Phase 3 is complete.
 
 **Open decisions:** None
 **Next session starts at:** KURA-006
+
+### Session 009 — 2026-12-18
+
+**Type:** Build — blocked on external seed access
+**Completed:**
+
+- Implemented `HeroSection` with token-driven responsive layout and avatar fallback
+- Added `HeroContentSchema` and typed hero content
+- Extended portfolio data loading with visible, ordered sections
+- Replaced the placeholder page with DB-driven hero rendering
+- Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`
+
+**Blocker:** The required hero row has not been inserted into kura-dev because this
+checkout has no Supabase CLI, project link, environment credentials, or database
+connector available.
+
+**Next session starts at:** Insert KURA-006 hero seed in kura-dev, verify, then complete the ticket
