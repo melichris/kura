@@ -54,6 +54,7 @@ export const DEFAULT_TOKEN_CSS = `:root {
   --shadow-card-hover: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
+
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --color-bg: #f0ece3;
@@ -61,6 +62,9 @@ export const DEFAULT_TOKEN_CSS = `:root {
     --color-text-muted: #666666;
     --color-card-bg: #ffffff;
     --color-card-border: #e0ddd4;
+    --color-navbar-bg: #f0ece3;
+    --color-navbar-border: #e0ddd4;
+    --color-accent: #8ba82a;
   }
 }
 
@@ -70,6 +74,9 @@ export const DEFAULT_TOKEN_CSS = `:root {
   --color-text-muted: #666666;
   --color-card-bg: #ffffff;
   --color-card-border: #e0ddd4;
+  --color-navbar-bg: #f0ece3;
+  --color-navbar-border: #e0ddd4;
+  --color-accent: #8ba82a;
 }
 
 [data-theme="dark"] {
@@ -78,4 +85,7 @@ export const DEFAULT_TOKEN_CSS = `:root {
   --color-text-muted: #888888;
   --color-card-bg: #161b1f;
   --color-card-border: #2a2f35;
+  --color-navbar-bg: #0b0e12;
+  --color-navbar-border: #1e2328;
+  --color-accent: #c8f135;
 }`;
