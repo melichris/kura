@@ -229,38 +229,48 @@ Tickets to be written after Phase 3 is complete.
 
 **Next session starts at:** KURA-005b
 
-<!-- APPEND NEW SESSIONS BELOW THIS LINE -->
-
 ### Session 008 — 2026-12-18
 
 **Type:** Build
 **Completed:**
 
-- KURA-005b: added Zod token validation with optional dual-mode `light` block
-- Created token parser returning separate dark and light CSS variable maps
-- Created token generator with backward-compatible single-mode output and scoped light/dark overrides
-- Added light overrides to `DEFAULT_TOKEN_CSS`
-- Added no-flash theme boot script before token styles
-- Added persistent light/dark `ThemeToggle` to the NavBar
-- Added approved `zod` dependency
-- Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`
+- Token engine files created (validator.ts, parser.ts, generator.ts) — zod installed (already part of documented stack, approved)
+- KURA-005b: dual-mode token generator, light defaults, no-flash boot script, ThemeToggle component
+- Vercel preview build failed once on next/font/google fetch (transient network), redeploy fixed it
+- PR #7 merged to develop ✅
 
-**Open decisions:** None
 **Next session starts at:** KURA-006
 
-### Session 009 — 2026-12-18
+### Session 009 — 2026-12-28
 
-**Type:** Build — blocked on external seed access
+**Type:** Build + Infra incident + Fix
 **Completed:**
 
-- Implemented `HeroSection` with token-driven responsive layout and avatar fallback
-- Added `HeroContentSchema` and typed hero content
-- Extended portfolio data loading with visible, ordered sections
-- Replaced the placeholder page with DB-driven hero rendering
-- Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`
+- Learned `kura-prompt` shell function for self-service Agent Context Prompt generation (saved in `~/.zshrc`)
+- KURA-006: HeroSection component built, real portfolio + hero section data rendering end to end
+- Incident: kura-dev Supabase project auto-paused (free tier), caused NXDOMAIN on its subdomain, then `.env.local` was found missing/corrupted on local machine, then had stray `.env.local.swp` file and wrong save target — all resolved by resuming the project and rewriting `.env.local` from scratch with `cat > .env.local << 'EOF'`
+- Bug found: `DEFAULT_TOKEN_CSS` light override block (from KURA-005b) was missing `--color-navbar-bg`, `--color-navbar-border`, `--color-accent` — made NavBar unreadable in light mode
+- Fix branch `fix/default-light-tokens-navbar` created, merged to develop
 
-**Blocker:** The required hero row has not been inserted into kura-dev because this
-checkout has no Supabase CLI, project link, environment credentials, or database
-connector available.
+**Corrections carried forward:**
 
-**Next session starts at:** Insert KURA-006 hero seed in kura-dev, verify, then complete the ticket
+- Supabase free-tier projects auto-pause on inactivity — check this first if DNS/connection errors appear out of nowhere
+- When editing env files, prefer `cat > file << 'EOF' ... EOF` over interactive editors to avoid stray swap files or wrong save targets
+
+**KURA-006 (HeroSection) and fix/default-light-tokens-navbar both merged to develop ✅**
+**Next session starts at:** KURA-007
+
+<!-- APPEND NEW SESSIONS BELOW THIS LINE -->
+
+### Session 010 - 2026-12-29
+
+**Type:** Build
+**Completed:**
+
+- KURA-007: AboutSection component built with Zod defaults and DB-driven content
+- Added `id="about"` root anchor, cream responsive layout, headline, body copy, and GitHub link
+- Updated portfolio page to find and parse the `about` section
+- Verified existing kura-dev About section seed data
+- `npx tsc --noEmit`, `npm run lint`, and `npm run build` pass
+
+**Next session starts at:** KURA-008
