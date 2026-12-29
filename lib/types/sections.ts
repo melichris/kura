@@ -27,3 +27,15 @@ export const HeroContentSchema = z.object({
 });
 
 export type HeroContent = z.infer<typeof HeroContentSchema>;
+
+export const AboutContentSchema = z.object({
+  section_label: z.string().max(60).default("01 / A LITTLE ABOUT ME"),
+  headline: z.string().max(60).default("More than code."),
+  headline_italic: z.string().max(60).default("A builder's mindset."),
+  body_1: z.string().max(400).default(""),
+  body_2: z.string().max(400).default(""),
+  github_link_label: z.string().max(40).default("Explore my GitHub"),
+  github_link_url: z.string().default(""),
+});
+
+export type AboutContent = z.infer<typeof AboutContentSchema>;
