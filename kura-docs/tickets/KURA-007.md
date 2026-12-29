@@ -124,17 +124,18 @@ VALUES (
   '{
     "section_label": "01 / A LITTLE ABOUT ME",
     "headline": "More than code.",
-    "headline_italic": "A builder'\''s mindset.",
+    "headline_italic": "A builder''s mindset.",
     "body_1": "I work from requirements through design, development, testing, and deployment. I enjoy solving complex technical problems and working with teams to build products people can rely on.",
-    "body_2": "I lead software engineering at LIONGATE SARL. I'\''m also the founder, CEO, and technical lead at DeduSoft, where I work on products including custom digital solutions for organizations.",
+    "body_2": "I lead software engineering at LIONGATE SARL. I''m also the founder, CEO, and technical lead at DeduSoft, where I work on products including custom digital solutions for organizations.",
     "github_link_label": "Explore my GitHub",
     "github_link_url": "https://github.com/melichris"
   }'::jsonb
 );
 ```
 
-Note the escaped apostrophes (`'\''`) in the SQL string — required for
-`builder's` and `I'm`. Apply to kura-dev first, then kura-prod once verified.
+Note the doubled apostrophes (`''`) in the SQL string — this is standard
+Postgres string escaping for `builder's` and `I'm`, not shell escaping.
+Apply to kura-dev first, then kura-prod once verified.
 
 ---
 
