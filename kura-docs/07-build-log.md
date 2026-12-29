@@ -9,8 +9,8 @@
 ## Current State
 
 **Phase:** 1 — Public Portfolio
-**Last completed ticket:** KURA-007 — AboutSection component ✅
-**Next ticket:** KURA-008 — WorkSection + ProjectCard components
+**Last completed ticket:** KURA-008 — WorkSection + ProjectCard components ✅
+**Next ticket:** KURA-009 — HowIWorkSection component
 **Blockers:** None
 
 ---
@@ -65,7 +65,7 @@
 | KURA-005b | Dark/light theme toggle (inserted)                   | ✅ Done   | 2h       |
 | KURA-006  | HeroSection component                                | ✅ Done   | 3h 30m   |
 | KURA-007  | AboutSection component                               | ✅ Done   | 2h       |
-| KURA-008  | WorkSection + ProjectCard components                 | ⏳ Queued | 4h 30m   |
+| KURA-008  | WorkSection + ProjectCard components                 | ✅ Done   | 4h 30m   |
 | KURA-009  | HowIWorkSection component                            | ⏳ Queued | 2h       |
 | KURA-010  | ExperienceSection component                          | ⏳ Queued | 2h 30m   |
 | KURA-011  | ContactSection + FooterSection components            | ⏳ Queued | 2h       |
@@ -277,3 +277,20 @@ Tickets to be written after Phase 3 is complete.
 **Next session starts at:** KURA-008
 
 <!-- APPEND NEW SESSIONS BELOW THIS LINE -->
+
+### Session 011 — 2026-12-29
+
+**Type:** Build
+**Completed:**
+
+- KURA-008: added the DB-driven Selected Work section, project cards, and client-side project directory
+- Extended portfolio data loading with ordered, non-archived project rows
+- Verified the existing kura-dev work section and six project rows, including gradients, tags, and links
+- Browser-smoke-tested featured cards, company filtering, search, archive toggle, and mobile layout
+- `npx tsc --noEmit`, `npm run lint`, and `npm run build` pass
+
+**Open points:**
+
+- kura-prod was not modified; production database access is not configured in this workspace
+
+**Next session starts at:** KURA-009
