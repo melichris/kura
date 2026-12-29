@@ -39,3 +39,18 @@ export const AboutContentSchema = z.object({
 });
 
 export type AboutContent = z.infer<typeof AboutContentSchema>;
+
+export const WorkContentSchema = z.object({
+  section_label: z.string().max(60).default("02 / SELECTED WORK"),
+  headline_1: z.string().max(80).default("Products, platforms,"),
+  headline_2: z.string().max(80).default("and real-world impact."),
+  body: z
+    .string()
+    .max(300)
+    .default(
+      "A selection of work across entrepreneurship, engineering leadership, fintech, telecommunications, commerce, and education. Some client work remains private.",
+    ),
+  show_archive: z.boolean().default(true),
+});
+
+export type WorkContent = z.infer<typeof WorkContentSchema>;
